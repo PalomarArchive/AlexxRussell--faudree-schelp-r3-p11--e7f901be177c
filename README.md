@@ -4,30 +4,26 @@ Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-00
 
 [Read the paper](paper/r3-p11.pdf) · [LaTeX source](paper/r3-p11.tex) · [Palomar metadata](formalization.yaml)
 
-> **Palomar branch (`palomar`):** This branch ports the archived Lean 4.33.1 formalization (preserved immutably at tag [`v1.0.0`](https://github.com/AlexxRussell/faudree-schelp-r3-p11/releases/tag/v1.0.0) and Zenodo [`10.5281/zenodo.25296294`](https://doi.org/10.5281/zenodo.25296294)) to Lean `4.37.0` with `module` headers, `R3P11Challenge.lean`, `R3P11Solution.lean`, `comparator.json`, and `formalization.yaml` for independent verification on the Palomar Registry. Run `lake build R3P11 R3P11Challenge R3P11Solution` to build directly.
+We prove R₃(P₁₁) = 21, where P₁₁ is a simple path on eleven vertices. A colouring of K₂₀ gives the lower bound. In a colouring of K₂₁, a colour class has at least 70 edges. Analysing its connected components forces one of four graphs in its complement. Each contains a monochromatic eleven-vertex path in every two-colouring. The fourth consists of all cross edges of K₈,₁₃ together with a clique on seven vertices of its thirteen-vertex side. The Lean proof uses no SAT solver or external certificate.
 
-We prove R₃(P₁₁) = 21, where P₁₁ is a simple path on eleven vertices. A colouring of K₂₀ gives the lower bound. In a colouring of K₂₁, a colour class has at least 70 edges. Analysing its connected components forces one of four graphs in its complement, each of which contains a monochromatic eleven-vertex path under every two-colouring. The release includes a separate Lean proof without a SAT dependency and independently replayable certificates for supplementary finite checks.
+## Build and verify the Palomar snapshot
 
-## Two independent checks
-
-[The equality](lean/src/R3P11Main.lean) and [the raw colouring statements](lean/src/AuditR3P11.lean) use 32 local source files (4,036 lines) and two upstream graph modules. The recorded clean-room run began with zero project `.olean` files and finished in 49 seconds. All 34 modules compiled with zero warnings. All five headline checks passed. The formal proof uses no SAT solver, certificate file or solver output.
-
-The independent finite check uses CaDiCaL 3.1.0 and online reverse unit propagation (RUP). Its 18 instances comprise 14 refutations and four positive controls. They check specific two-colour hosts and connected order-thirteen configurations. The manuscript explains the additional mathematical deductions needed to prove the Ramsey theorem.
-
-## Proof environment
-
-Use Python 3.11 or newer and the unmodified Lean 4.33.1 release (commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`). Set `LEAN_BIN` to the absolute path of its `lean` executable and `FORMAL_CONJECTURES_DIR` to a prepared [Formal Conjectures checkout](https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53) with the package libraries built under `.lake/packages`. The [Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474) is `0df444a360eaa60ab8c11dca51a86af692955474`.
-
-The verifier checks the upstream `EdgeColouring` and `Ramsey` source hashes and compiles them in their original namespaces. No problem statement with an assumed solution is imported. Inspect [the recorded output](lean/KERNEL_AUDIT_RECEIPT.txt) and [the source digests](lean/SOURCES_SHA256.txt). Each headline declaration reports exactly `propext`, `Classical.choice` and `Quot.sound`.
-
-From the package root, check the 32 local file digests and run the build in a working copy. The second command replaces the previous local build output. It checks the five theorem types and their axiom lists. See the [proof map](lean/README.md) for the component lemmas.
+This branch uses Lean 4.37.0 and the Mathlib revision pinned in [`lake-manifest.json`](lake-manifest.json). The [Challenge](R3P11Challenge.lean) and [Solution](R3P11Solution.lean) expose three declarations using the project-local Ramsey definition for the equality and symmetric colourings for the two explicit bounds.
 
 ```sh
-(cd lean && shasum -a 256 -c SOURCES_SHA256.txt)
-./lean/build.sh
+lake exe cache get
+lake build R3P11 R3P11Challenge R3P11Solution
 ```
 
+The [Palomar mechanical preflight workflow](.github/workflows/palomar-preflight.yml) runs Comparator against [`comparator.json`](comparator.json) on the pinned commit. On Linux with Bubblewrap, run `lake comparator comparator.json` from the repository root for the local comparison. The selected declarations are `R3P11.ramsey_eq_21`, `R3P11.raw_upper_bound_21`, and `R3P11.raw_lower_bound_20`, with `propext`, `Classical.choice`, and `Quot.sound` permitted.
+
+## Archived Lean 4.33.1 verification
+
+Tag [`v1.0.0`](https://github.com/AlexxRussell/faudree-schelp-r3-p11/releases/tag/v1.0.0) and the [Zenodo archive](https://doi.org/10.5281/zenodo.25296294) contain the original `lean/src/` layout and build instructions. The archived run used the upstream Formal Conjectures Ramsey definition and recorded five headline checks in the [historical kernel receipt](lean/KERNEL_AUDIT_RECEIPT.txt). To replay it, use the archived checkout and follow its Lean instructions.
+
 ## Replaying the finite certificates
+
+The supplement contains 14 refutations and four positive controls checking specific two-colour hosts and connected order-thirteen configurations. The manuscript gives the additional deductions for the Ramsey theorem.
 
 Use a fresh copy, a C++20 compiler and Python 3.11 or newer. The reference gzip files are stored losslessly as hexadecimal text. The restoration step verifies all 18 original SHA-256 values before replay. Replaying needs no solver. It regenerates the replay report in the working copy.
 

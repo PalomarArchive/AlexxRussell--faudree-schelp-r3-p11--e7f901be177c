@@ -9,7 +9,8 @@ project:
     path Ramsey conjecture. The proof establishes both the twenty-vertex lower-bound colouring and
     the twenty-one-vertex upper bound entirely inside Lean without any SAT solver or external
     certificate dependency, via component analysis and elementary two-colour host lemmas for K_15,
-    K_{10,11}, K_{9,12}, and K_{8,13} union K_7. Both the multicolourRamsey equality and
+    K_{10,11}, K_{9,12}, and K_{8,13} with a clique on seven vertices of its thirteen-vertex
+    side. Both the project-local multicolourRamsey equality and
     definition-free statements on symmetric colourings of Fin 21 and Fin 20 are verified.
   authors:
     - "Alexander J. D. Russell"
@@ -29,7 +30,7 @@ sources:
     type: "paper"
     location: "https://zenodo.org/records/25296294"
     relationship: "formalizes"
-    note: "Co-released manuscript and formalization package (v1.0.0 on Zenodo under CC BY 4.0 for text and MIT for code); this Palomar branch ports the archived Lean 4.33.1 proof verbatim to Lean 4.37.0 with module headers and releases the entire submitted repository snapshot (including the manuscript files in paper/ and explanatory text) under the repository MIT licence."
+    note: "Co-released manuscript and formalization package (v1.0.0 on Zenodo under CC BY 4.0 for text and MIT for code). The Palomar branch ports the proof to Lean 4.37.0 with module headers and a project-local Ramsey definition. The submitted snapshot is released under the repository MIT licence."
     license: "CC-BY-4.0"
     author_endorsement: "participated"
   - title: "Path Ramsey numbers in multicolorings"
@@ -67,8 +68,10 @@ status:
   scope: >-
     Complete formal proof of R_3(P_11) = 21 (both lower bound on K_20 and upper bound on K_21),
     expressed both via R3P11.multicolourRamsey (SimpleGraph.pathGraph 11) 3 = 21 and via
-    definition-free symmetric colouring statements on Fin 21 and Fin 20. Supplementary online-RUP
-    certificates in verifier/ are independent cross-checks not imported by the Lean proof.
+    definition-free symmetric colouring statements on Fin 21 and Fin 20. The last two-colour
+    host in the upper bound has all cross edges of K_{8,13} and a clique on seven vertices
+    in the thirteen-vertex part. Supplementary online-RUP certificates in verifier/ are
+    independent cross-checks; the Lean proof uses only its graph lemmas.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -92,16 +95,20 @@ automation:
     kernel using only propext, Classical.choice, and Quot.sound.
 
 fidelity:
-  divergences: "None known. Both the multicolourRamsey formulation and the raw Fin 21 / Fin 20 symmetric-colouring statements match the manuscript theorems exactly."
+  divergences: >-
+    The Palomar snapshot uses a project-local multicolourRamsey definition and compares the
+    equality and two raw symmetric-colouring bounds. The archived Lean 4.33.1 verification
+    used the upstream Formal Conjectures Ramsey definition and recorded five headline checks.
 
 review:
   status: "self-assessed"
   reviewers:
     - "Alexander J. D. Russell"
   notes: >-
-    Independent clean-room stock Lean 4.33.1 verification (zero prior .olean files, 49 seconds,
-    zero warnings) plus blind adversarial manuscript audit prior to Zenodo v1.0.0 release, followed
-    by Lean 4.37.0 module-system port and full Palomar mechanical preflight.
+    The human assessment recorded here is Alexander J. D. Russell's self-assessment. An automated
+    language-model reviewer inspected a pre-release manuscript synthesis and recorded proof and
+    verification evidence. The archived clean-room Lean 4.33.1 build and the Palomar Lean 4.37.0
+    verification provide separate mechanical checks.
 
 alignment:
   namespace: "R3P11"
